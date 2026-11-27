@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIN DE L - Adventure</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b0b14;color:#fff;min-height:100vh}
+.top{padding:14px 16px;background:linear-gradient(90deg,#7c3aed,#db2777);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top h1{margin:0;font-size:20px}
+.top small{opacity:.9}
+.wrap{max-width:900px;margin:0 auto;padding:14px;padding-bottom:120px}
+.card{background:#1a1a2e;border:1px solid #333;border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer;color:#fff;background:#7c3aed}
+.btn2{background:#222}
+.btn3{background:#e11d48}
+.btn4{background:#059669}
+.btn:disabled{opacity:.4}
+.bar{height:14px;background:#333;border-radius:10px;overflow:hidden;margin:6px 0}
+.fill{height:100%;background:linear-gradient(90deg,#22c55e,#a3e635);transition:.3s}
+.fill.mp{background:linear-gradient(90deg,#3b82f6,#06b6d4)}
+.fill.xp{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.fill.enemy{background:linear-gradient(90deg,#ef4444,#f97316)}
+.pill{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:800;margin:2px}
+.fire{background:#ef4444}.water{background:#3b82f6}.earth{background:#a16207}.wind{background:#22c55e}.lightning{background:#eab308;color:#000}.ice{background:#06b6d4}.light{background:#facc15;color:#000}.dark{background:#7c3aed}.nature{background:#16a34a}.metal{background:#94a3b8;color:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.stat{font-size:13px;color:#cbd5e1}
+.log{background:#000;border-radius:12px;padding:10px;height:170px;overflow-y:auto;font-size:13px;line-height:1.5}
+.mapBtn{padding:14px;border-radius:14px;background:#222;border:2px solid #444;cursor:pointer;text-align:left;color:#fff}
+.mapBtn.active{border-color:#a855f7;background:#2e1065}
+.battle{border:2px solid #ef4444}
+.hidden{display:none}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #444;background:#111;color:#fff}
+</style>
+</head>
+<body>
+<div class="top"><div><h1>⚔️ VIN DE L ADVENTURE</h1><small>MC Lvl 50 • Semua Elemen • Max Lvl 99</small></div><button class="btn" onclick="openShop()">🛒 Shop</button></div>
+
+<div class="wrap">
+<!-- PARTY -->
+<div class="card">
+<h2 style="margin:0 0 6px">👑 PARTY KAMU</h2>
+<div id="party"></div>
+<div class="row" style="margin-top:10px">
+<button class="btn btn4" onclick="healAll()">💚 Heal All (Gratis)</button>
+<button class="btn btn2" onclick="showTab('map')">🗺️ Jelajah</button>
+<button class="btn btn2" onclick="showTab('char')">👥 Karakter</button>
+<button class="btn btn2" onclick="showTab('save')">💾 Save</button>
+</div>
+<div style="margin-top:10px"><b>💰 Gold:</b> <span id="gold">0</span> | <b>🏆 Menang:</b> <span id="wins">0</span> | <b>🗺️ Area:</b> <span id="areaName">Hutan Awal</span></div>
+</div>
+
+<!-- MAP -->
+<div class="card" id="tab-map">
+<h3 style="margin:0 0 8px">🗺️ PILIH AREA - Makin Jauh Makin Kuat Monsternya</h3>
+<div class="grid" id="maps"></div>
+<p style="font-size:13px;color:#aaa">Rumus Damage: <b>(ATK + Lvl x 12) x Elemen</b> | Defense: <b>DEF + Lvl x 8</b> | Monster ikut naik juga!</p>
+</div>
+
+<!-- BATTLE -->
+<div class="card battle hidden" id="battleCard">
+<h3 style="margin:0">🔥 BATTLE - <span id="enemyName"></span> <span id="enemyLvl"></span></h3>
+<div class="row" style="margin-top:10px">
+<div style="flex:1"><b id="myName">Vin De L</b><div class="bar"><div class="fill" id="myHpBar"></div></div><small id="myHpTxt"></small><div class="bar"><div class="fill mp" id="myMpBar"></div></div><small id="myMpTxt"></small></div>
+<div style="flex:1"><b id="enName2"></b><div class="bar"><div class="fill enemy" id="enHpBar"></div></div><small id="enHpTxt"></small><div id="enElem"></div></div>
+</div>
+<div style="margin-top:10px"><b>Pilih Elemen Serangan:</b><div id="elemBtns" class="row"></div></div>
+<div class="row" style="margin-top:10px">
+<button class="btn btn3" onclick="runBattle()">🏃 Kabur</button>
+<button class="btn btn4" onclick="usePotion()">🧪 Potion (Heal 50%)</button>
+<button class="btn btn2" onclick="switchChar()">🔄 Ganti Karakter</button>
+</div>
+<div class="log" id="battleLog"></div>
+</div>
+
+<!-- CHARACTERS -->
+<div class="card hidden" id="tab-char">
+<h3>👥 KARAKTER LAIN - Lvl 1 Sampai 99</h3>
+<p style="font-size:13px;color:#aaa">Klik karakter buat jadiin petarung utama. Naik lvl pake XP dari battle.</p>
+<div id="charList"></div>
+</div>
+
+<!-- SHOP -->
+<div class="card hidden" id="tab-shop">
+<h3>🛒 SHOP</h3>
+<div class="grid">
+<div class="card"><b>🧪 Potion</b><p>Heal 50% HP • 50 Gold</p><button class="btn btn4" onclick="buy('potion')">Beli</button><p>Punya: <span id="potionCount">0</span></p></div>
+<div class="card"><b>⚔️ Pedang +20 ATK</b><p>500 Gold</p><button class="btn" onclick="buy('sword')">Beli</button></div>
+<div class="card"><b>🛡️ Armor +20 DEF</b><p>500 Gold</p><button class="btn" onclick="buy('armor')">Beli</button></div>
+<div class="card"><b>✨ Naik 5 Lvl Instan</b><p>1000 Gold - Buat karakter aktif</p><button class="btn" onclick="buy('lvl')">Beli</button></div>
+</div>
+<button class="btn btn2" onclick="showTab('map')">⬅ Kembali</button>
+</div>
+
+<!-- SAVE -->
+<div class="card hidden" id="tab-save">
+<h3>💾 SAVE / LOAD</h3>
+<div class="row"><button class="btn btn4" onclick="saveGame()">💾 Simpan Game</button><button class="btn btn3" onclick="resetGame()">🗑 Reset Game</button></div>
+<p id="saveMsg" style="color:#4ade80"></p>
+</div>
+
+<div class="card"><h3 style="margin:0 0 6px">📜 LOG PETUALANGAN</h3><div class="log" id="mainLog">Selamat datang, Vin De L! Lvl kamu 50, semua elemen udah kebuka. Jelajahi map dan kalahkan monster buat naik ke Lvl 99!</div></div>
+</div>
+
+<script>
+const ELEMENTS = [
+ {id:'fire',name:'🔥 Api',weak:'nature',strong:'ice'},
+ {id:'water',name:'💧 Air',weak:'fire',strong:'earth'},
+ {id:'earth',name:'🪨 Tanah',weak:'water',strong:'lightning'},
+ {id:'wind',name:'🌪️ Angin',weak:'earth',strong:'fire'},
+ {id:'lightning',name:'⚡ Petir',weak:'earth',strong:'water'},
+ {id:'ice',name:'❄️ Es',weak:'fire',strong:'wind'},
+ {id:'light',name:'✨ Cahaya',weak:'dark',strong:'dark'},
+ {id:'dark',name:'🌑 Kegelapan',weak:'light',strong:'light'},
+ {id:'nature',name:'🌿 Alam',weak:'fire',strong:'water'},
+ {id:'metal',name:'⚙️ Logam',weak:'lightning',strong:'earth'},
+];
+const AREAS = [
+ {id:1,name:'🌲 Hutan Awal',lvl:'1-15',desc:'Monster lemah, buat pemula',color:'#22c55e'},
+ {id:2,name:'🏜️ Gurun Pasir',lvl:'15-30',desc:'Monster menengah',color:'#eab308'},
+ {id:3,name:'🌋 Gunung Berapi',lvl:'30-50',desc:'Monster kuat, Api semua',color:'#ef4444'},
+ {id:4,name:'❄️ Kerajaan Es',lvl:'50-70',desc:'Monster sangat kuat',color:'#06b6d4'},
+ {id:5,name:'🌑 Abyss Kegelapan',lvl:'70-90',desc:'Boss area, hampir max',color:'#7c3aed'},
+ {id:6,name:'👑 Istana Raja Iblis',lvl:'90-99',desc:'FINAL BOSS Lvl 99!',color:'#e11d48'},
+];
+const MONSTERS = [
+ {name:'Slime',elem:'water',emoji:'🟢'},{name:'Goblin',elem:'earth',emoji:'👺'},{name:'Serigala',elem:'wind',emoji:'🐺'},{name:'Golem Batu',elem:'earth',emoji:'🗿'},{name:'Naga Api',elem:'fire',emoji:'🐉'},{name:'Iblis Es',elem:'ice',emoji:'👹'},{name:'Raja Kegelapan',elem:'dark',emoji:'😈'},{name:'Dewa Petir',elem:'lightning',emoji:'⚡'},{name:'Ratu Cahaya',elem:'light',emoji:'👸'},{name:'Raja Iblis LVL 99',elem:'dark',emoji:'👑'},
+];
+
+let game = JSON.parse(localStorage.getItem('vindell-save')||'null');
+if(!game){
+ game = {
+  gold:500, wins:0, potion:3, sword:0, armor:0,
+  active:0,
+  chars:[
+   {name:'Vin De L',title:'MC - Master Semua Elemen',lvl:50,exp:0,expNeed:500,emoji:'👑',elems:['fire','water','earth','wind','lightning','ice','light','dark','nature','metal'],hp:100,mp:100},
+   {name:'Aria',title:'Penyihir Air',lvl:1,exp:0,expNeed:100,emoji:'🧙‍♀️',elems:['water','ice'],hp:100,mp:100},
+   {name:'Kael',title:'Ksatria Api',lvl:1,exp:0,expNeed:100,emoji:'⚔️',elems:['fire','metal'],hp:100,mp:100},
+   {name:'Luna',title:'Pemburu Kegelapan',lvl:5,exp:0,expNeed:120,emoji:'🏹',elems:['dark','wind'],hp:100,mp:100},
+   {name:'Rex',title:'Tank Tanah',lvl:3,exp:0,expNeed:110,emoji:'🛡️',elems:['earth','nature'],hp:100,mp:100},
+  ],
+  area:1
+ };
+}
+let enemy=null, myHp=100, myMp=100, enHp=100;
+
+function calcStats(c){
+ // RUMUS UTAMA: Makin tinggi lvl, makin sakit & makin tebel
+ let atk = 40 + (c.lvl*12) + (game.sword*20);
+ let def = 20 + (c.lvl*8) + (game.armor*20);
+ let maxHp = 200 + (c.lvl*45);
+ let maxMp = 100 + (c.lvl*15);
+ let dmgBonus = Math.floor(c.lvl*1.5);
+ return {atk,def,maxHp,maxMp,dmgBonus};
+}
+function expNeed(lvl){ return 100 + (lvl*10); }
+function log(msg, id='mainLog'){ const el=document.getElementById(id); el.innerHTML = `<div>> ${msg}</div>` + el.innerHTML; }
+function battleLog(msg){ const el=document.getElementById('battleLog'); el.innerHTML = `<div>> ${msg}</div>` + el.innerHTML; }
+
+function renderParty(){
+ const c = game.chars[game.active];
+ const s = calcStats(c);
+ document.getElementById('gold').innerText = game.gold;
+ document.getElementById('wins').innerText = game.wins;
+ document.getElementById('potionCount').innerText = game.potion;
+ document.getElementById('areaName').innerText = AREAS.find(a=>a.id===game.area).name;
+ let html = `<div style="display:flex;gap:12px;align-items:center"><div style="font-size:48px">${c.emoji}</div><div style="flex:1"><b style="font-size:20px">${c.name} - Lv ${c.lvl} ${c.lvl>=99?'MAX':''}</b><br><small>${c.title}</small><br><span class="pill" style="background:#f59e0b">ATK ${s.atk}</span> <span class="pill" style="background:#3b82f6">DEF ${s.def}</span> <span class="pill" style="background:#ef4444">HP ${s.maxHp}</span><br><div style="margin-top:6px">${c.elems.map(e=>`<span class="pill ${e}">${ELEMENTS.find(x=>x.id===e).name}</span>`).join('')}</div><div class="bar"><div class="fill xp" style="width:${Math.min(100,c.exp/c.expNeed*100)}%"></div></div><small>XP ${c.exp}/${c.expNeed} ke Lvl ${c.lvl+1}</small></div></div>`;
+ document.getElementById('party').innerHTML = html;
+
+ let cl = game.chars.map((ch,i)=>{
+  let st = calcStats(ch);
+  return `<div class="card"><div style="display:flex;justify-content:space-between"><b>${ch.emoji} ${ch.name} - Lv ${ch.lvl}</b><span>${i===game.active?'✅ AKTIF':''}</span></div><small>${ch.title}</small><br><span class="stat">ATK ${st.atk} | DEF ${st.def} | HP ${st.maxHp} | XP ${ch.exp}/${ch.expNeed}</span><br><div style="margin:6px 0">${ch.elems.map(e=>`<span class="pill ${e}">${ELEMENTS.find(x=>x.id===e).name}</span>`).join('')}</div><button class="btn" onclick="setActive(${i})">Jadikan Petarung Utama</button></div>`;
+ }).join('');
+ document.getElementById('charList').innerHTML = cl;
+}
+function setActive(i){ game.active=i; myHp=calcStats(game.chars[i]).maxHp; myMp=calcStats(game.chars[i]).maxMp; renderParty(); log(`Ganti ke ${game.chars[i].name} Lv ${game.chars[i].lvl}`); showTab('map'); }
+function showTab(t){
+ ['map','char','save','shop'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
+ if(t!=='battle') document.getElementById('tab-'+t).classList.remove('hidden');
+ if(t==='map') document.getElementById('battleCard').classList.add('hidden');
+}
+function openShop(){ showTab('shop'); }
+function renderMaps(){
+ document.getElementById('maps').innerHTML = AREAS.map(a=>`<button class="mapBtn ${a.id===game.area?'active':''}" onclick="selectArea(${a.id})"><b>${a.name}</b><br><small>Lvl Monster ${a.lvl}</small><br><small>${a.desc}</small><br><button class="btn" style="margin-top:8px;background:${a.color}" onclick="event.stopPropagation();startBattle()">⚔️ LAWAN MONSTER DI SINI</button></button>`).join('');
+}
+function selectArea(id){ game.area=id; renderParty(); renderMaps(); log(`Pindah ke ${AREAS.find(a=>a.id===id).name}`); }
+function healAll(){ game.chars.forEach(c=>{c.hp=100}); myHp=calcStats(game.chars[game.active]).maxHp; myMp=calcStats(game.chars[game.active]).maxMp; renderParty(); log('Semua karakter full heal!'); }
+
+function startBattle(){
+ const area = AREAS.find(a=>a.id===game.area);
+ // Monster lvl ngikutin area + random, makin jauh makin sakit
+ let minLvl = area.id===1?1: area.id===2?15: area.id===3?30: area.id===4?50: area.id===5?70:90;
+ let maxLvl = area.id===1?15: area.id===2?30: area.id===3?50: area.id===4?70: area.id===5?90:99;
+ let mLvl = Math.floor(Math.random()*(maxLvl-minLvl+1))+minLvl;
+ let m = MONSTERS[Math.floor(Math.random()*MONSTERS.length)];
+ // Boss di area 6 selalu Raja Iblis
+ if(area.id===6) { m = MONSTERS[9]; mLvl=99; }
+ enemy = {name:m.name,emoji:m.emoji,elem:m.elem,lvl:mLvl, atk:30+(mLvl*12), def:15+(mLvl*8), maxHp:150+(mLvl*50)};
+ enHp = enemy.maxHp;
+ const c = game.chars[game.active];
+ const s = calcStats(c);
+ myHp = s.maxHp; myMp = s.maxMp;
+ document.getElementById('battleCard').classList.remove('hidden');
+ document.getElementById('battleCard').scrollIntoView({behavior:'smooth'});
+ document.getElementById('battleLog').innerHTML='';
+ battleLog(`Musuh muncul! ${enemy.emoji} ${enemy.name} Lv ${enemy.lvl} - ATK ${enemy.atk} DEF ${enemy.def} HP ${enemy.maxHp}`);
+ battleLog(`Elemen musuh: ${ELEMENTS.find(e=>e.id===enemy.elem).name}. Pake elemen yang kuat lawan dia!`);
+ renderBattle();
+}
+function renderBattle(){
+ const c = game.chars[game.active];
+ const s = calcStats(c);
+ document.getElementById('myName').innerText = `${c.emoji} ${c.name} Lv ${c.lvl}`;
+ document.getElementById('enName2').innerText = `${enemy.emoji} ${enemy.name} Lv ${enemy.lvl}`;
+ document.getElementById('enemyName').innerText = enemy.name;
+ document.getElementById('enemyLvl').innerText = `Lv ${enemy.lvl}`;
+ document.getElementById('myHpBar').style.width = (myHp/s.maxHp*100)+'%';
+ document.getElementById('myMpBar').style.width = (myMp/s.maxMp*100)+'%';
+ document.getElementById('myHpTxt').innerText = `HP ${Math.max(0,Math.floor(myHp))}/${s.maxHp}`;
+ document.getElementById('myMpTxt').innerText = `MP ${Math.max(0,Math.floor(myMp))}/${s.maxMp}`;
+ document.getElementById('enHpBar').style.width = (enHp/enemy.maxHp*100)+'%';
+ document.getElementById('enHpTxt').innerText = `HP ${Math.max(0,Math.floor(enHp))}/${enemy.maxHp} | ATK ${enemy.atk} DEF ${enemy.def}`;
+ document.getElementById('enElem').innerHTML = `<span class="pill ${enemy.elem}">${ELEMENTS.find(e=>e.id===enemy.elem).name}</span>`;
+ document.getElementById('elemBtns').innerHTML = c.elems.map(e=>{
+  let el = ELEMENTS.find(x=>x.id===e);
+  return `<button class="btn" style="background:#333;border:2px solid #555" onclick="attack('${e}')">${el.name}</button>`;
+ }).join('');
+}
+function attack(elemId){
+ if(!enemy) return;
+ const c = game.chars[game.active];
+ const s = calcStats(c);
+ const el = ELEMENTS.find(e=>e.id===elemId);
+ let mult = 1;
+ if(el.strong===enemy.elem || el.id===enemy.elem) mult=1; // netral
+ // Keunggulan elemen: kalo elemen lu kuat lawan elemen musuh
+ if( (elemId==='fire'&&enemy.elem==='nature') || (elemId==='water'&&enemy.elem==='fire') || (elemId==='earth'&&enemy.elem==='lightning') || (elemId==='wind'&&enemy.elem==='earth') || (elemId==='lightning'&&enemy.elem==='water') || (elemId==='ice'&&enemy.elem==='wind') || (elemId==='light'&&enemy.elem==='dark') || (elemId==='dark'&&enemy.elem==='light') || (elemId==='nature'&&enemy.elem==='water') || (elemId==='metal'&&enemy.elem==='earth') ) mult=2;
+ if( (enemy.elem==='fire'&&elemId==='nature') || (enemy.elem==='water'&&elemId==='fire') ) mult=0.5;
+
+ // DAMAGE RUMUS: (ATK + Lvl*5) * mult - DEF musuh
+ let dmg = Math.max(10, Math.floor((s.atk + c.lvl*5)*mult - enemy.def*0.5 + Math.random()*30));
+ enHp -= dmg;
+ myMp = Math.max(0, myMp-10);
+ battleLog(`Kamu pake ${el.name} → Damage ${dmg} ${mult===2?'🔥 SUPER EFEKTIF x2!':mult===0.5?'💧 Kurang efektif...':''}`);
+ if(enHp<=0){ winBattle(); return; }
+ // Giliran musuh
+ let enemyDmg = Math.max(5, Math.floor(enemy.atk - s.def*0.6 + Math.random()*20));
+ // Vin De L punya bonus defense karena Lvl 50+
+ if(c.name==='Vin De L') enemyDmg = Math.floor(enemyDmg*0.7);
+ myHp -= enemyDmg;
+ battleLog(`${enemy.emoji} ${enemy.name} nyerang balik! Kamu kena ${enemyDmg} damage. HP mu ${Math.max(0,Math.floor(myHp))}`);
+ if(myHp<=0){ loseBattle(); return; }
+ renderBattle();
+}
+function winBattle(){
+ const c = game.chars[game.active];
+ let xpGain = 80 + enemy.lvl*15;
+ let goldGain = 50 + enemy.lvl*20;
+ c.exp += xpGain; game.gold += goldGain; game.wins++;
+ battleLog(`🎉 MENANG! +${xpGain} XP, +${goldGain} Gold`);
+ // Level up
+ while(c.exp >= c.expNeed && c.lvl < 99){
+  c.exp -= c.expNeed; c.lvl++; c.expNeed = expNeed(c.lvl);
+  battleLog(`⭐ LEVEL UP! ${c.name} sekarang Lv ${c.lvl}! ATK +12, DEF +8, HP +45!`);
+  if(c.lvl===99) battleLog(`🏆 MAX LEVEL 99 TERCAPAI! ${c.name} JADI LEGENDA!`);
+ }
+ if(c.lvl>=99){ c.lvl=99; c.exp=0; }
+ log(`Menang lawan ${enemy.name} Lv ${enemy.lvl}! +${xpGain} XP`);
+ enemy=null; renderParty(); renderBattleWin();
+ setTimeout(()=>{ document.getElementById('battleCard').classList.add('hidden'); },1500);
+}
+function renderBattleWin(){ document.getElementById('enHpBar').style.width='0%'; }
+function loseBattle(){
+ battleLog(`💀 Kamu kalah... Heal dulu dan coba lagi!`);
+ log(`Kalah lawan ${enemy.name} Lv ${enemy.lvl}`);
+ enemy=null;
+ setTimeout(()=>{ document.getElementById('battleCard').classList.add('hidden'); healAll(); },1500);
+}
+function runBattle(){ if(!enemy) return; battleLog('Kamu kabur!'); enemy=null; document.getElementById('battleCard').classList.add('hidden'); }
+function usePotion(){
+ if(game.potion<=0){ alert('Potion habis! Beli di Shop'); return; }
+ game.potion--; const s=calcStats(game.chars[game.active]); myHp=Math.min(s.maxHp, myHp + s.maxHp*0.5); battleLog(`Pake potion! HP +50%`); renderParty(); renderBattle();
+}
+function switchChar(){ showTab('char'); }
+function buy(item){
+ if(item==='potion' && game.gold>=50){ game.gold-=50; game.potion++; log('Beli Potion'); }
+ else if(item==='sword' && game.gold>=500){ game.gold-=500; game.sword++; log('Beli Pedang +20 ATK!'); }
+ else if(item==='armor' && game.gold>=500){ game.gold-=500; game.armor++; log('Beli Armor +20 DEF!'); }
+ else if(item==='lvl' && game.gold>=1000){ game.gold-=1000; let c=game.chars[game.active]; c.lvl=Math.min(99,c.lvl+5); c.expNeed=expNeed(c.lvl); log(`${c.name} naik 5 lvl jadi Lv ${c.lvl}!`); }
+ else { alert('Gold kurang!'); return; }
+ renderParty();
+}
+function saveGame(){ localStorage.setItem('vindell-save', JSON.stringify(game)); document.getElementById('saveMsg').innerText='✅ Tersimpan! Refresh pun aman.'; }
+function resetGame(){ if(confirm('Reset semua? Vin De L balik ke Lvl 50')){ localStorage.removeItem('vindell-save'); location.reload(); } }
+
+renderParty(); renderMaps();
+</script>
+</body>
+                                                                                                               </html>
